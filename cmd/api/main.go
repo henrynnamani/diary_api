@@ -2,7 +2,9 @@ package main
 
 import (
 	"diary_api/cmd/api/controller"
+	handler "diary_api/cmd/api/service"
 	database "diary_api/internal"
+	"diary_api/internal/middleware"
 	"diary_api/internal/model"
 	"fmt"
 	"log"
@@ -30,6 +32,13 @@ func serveApplication() {
 
 	publicRoute.POST("/register", controller.Register)
 	publicRoute.POST("/login", controller.Login)
+
+	protectedRoute := router.Group("/api")
+
+	protectedRoute.Use(middleware.JWTAuthMiddleware())
+
+	protectedRoute.POST("/entry", controller.AddEntry)
+	protectedRoute.GET("/entry", handler.GetAllEntries)
 
 	router.Run(":8000")
 	fmt.Println("Server is running on port 8000")
